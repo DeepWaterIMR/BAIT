@@ -15,8 +15,7 @@ northern continental-slope survey).
 
 ## Approach
 
-"EggaN" is a **cruise series**, identified via the `csindex` table in the database
-(code ↔ name). The `cruiseseriescode` column is a comma-separated list, so match the code
+"EggaN" is a **cruise series**, code 16 in the `csindex` table (code ↔ name). The `cruiseseriescode` column is a comma-separated list, so match the code
 anywhere in it. Filter `stnall` to that series and to `commonname == "brosme"`, drop bad
 coordinates, then map with `ggOceanMaps`.
 
@@ -35,12 +34,12 @@ con <- dbConnect(duckdb::duckdb(), dbdir = db_path, read_only = TRUE)
 stnall  <- tbl(con, "stnall")
 csindex <- tbl(con, "csindex")   # cruise-series lookup (loaded as standard in biotic-connect)
 
-# 1. EggaN cruise-series code(s): northern continental-slope survey
-csList <- csindex |>
-  distinct(cruiseseriescode, name) |> collect()
-selCS  <- csList[grepl("continental", csList$name, ignore.case = TRUE), ]
-# If north & south both match, narrow by name, e.g. grepl("nord|north", name, TRUE)
-csFilt <- selCS$cruiseseriescode
+# 1. EggaN is cruise series 16. Do not search the names for "continental": that also
+#    matches EggaS (25), and the names say "autumn"/"spring", not north/south.
+#    See the nickname registry in knowledge/species-and-surveys.md.
+csFilt <- "16"
+csindex |> distinct(cruiseseriescode, name) |> filter(cruiseseriescode == csFilt) |>
+  collect()   # sanity-check the name before relying on the code
 
 # 2. comma-separated -> match the code anywhere in the list
 filtExp <- paste(sapply(csFilt, function(k) paste0(
@@ -72,8 +71,8 @@ break, sized by catch weight. Row count ~ tens–hundreds of stations depending 
 
 ## Notes & caveats
 
-- Confirm the exact series name with `csList` — "continental" may match both north (EggaN)
-  and south (EggaS). Narrow on the name string.
+- EggaN is code 16 and EggaS code 25. Both names contain "continental slope" and differ only
+  by season ("autumn" vs "spring"), so select by code, not by name.
 - For an interactive version use `leaflet` (see `../skills/biotic-maps/SKILL.md`).
 - **Privacy:** slope-survey positions are usually fine to map internally, but check before
   sharing externally; don't commit the rendered figure.

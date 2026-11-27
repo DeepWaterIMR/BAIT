@@ -67,8 +67,11 @@ tell the user, offer the repair, and draft a bug report if the repair is not pos
 ## File mode (no database; a few XML files)
 
 ```r
-d <- RstoxUtils::processBioticFile("path/to/file.xml")   # or processBioticFiles(dir)
-d$stnall; d$indall; d$mission   # same shape as the database tables
+# lengthUnit/weightUnit default to "cm"/"g"; set "m"/"kg" to match the database
+d <- RstoxUtils::processBioticFile("path/to/file.xml", lengthUnit = "m", weightUnit = "kg")
+# several files: processBioticFiles(list.files(dir, "\\.xml$", full.names = TRUE),
+#                                   lengthUnit = "m", weightUnit = "kg")
+d$stnall; d$indall; d$mission   # same tables and units as the database
 ```
 
 ## If the database is missing

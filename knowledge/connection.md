@@ -143,8 +143,11 @@ Two more lazy-query habits:
 - **Database mode** (this file): query the compiled DuckDB. Best for cross-cruise questions.
 - **File mode**: parse local NMD Biotic v3 XML with
   `RstoxUtils::processBioticFile()` / `processBioticFiles()`, which return the same
-  `$mission`/`$stnall`/`$indall` structure. Best when you have a few XML files and no
-  database. See [`packages.md`](packages.md).
+  `$mission`/`$stnall`/`$indall` structure. Their defaults are `lengthUnit = "cm"` and
+  `weightUnit = "g"`, while the database stores metres and kilograms: pass
+  `lengthUnit = "m", weightUnit = "kg"` so that the database recipes (`round(length * 100, 6)`)
+  apply unchanged. `processBioticFiles()` takes a vector of file paths, not a folder. Best
+  when you have a few XML files and no database. See [`packages.md`](packages.md).
 
 ## Troubleshooting
 
