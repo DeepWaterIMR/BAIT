@@ -20,8 +20,8 @@ args    <- commandArgs(trailingOnly = TRUE)
 xsd_src <- if (length(args) >= 1) args[[1]] else
   "https://www.imr.no/formats/nmdbiotic/v3/nmdbioticv3.xsd"
 out_md  <- if (length(args) >= 2) args[[2]] else
-  file.path(dirname(dirname(normalizePath(sub("--file=", "",
-    grep("--file=", commandArgs(FALSE), value = TRUE)[1]), mustWork = FALSE))),
+  file.path(dirname(dirname(normalizePath(gsub("~+~", " ", sub("--file=", "",
+    grep("--file=", commandArgs(FALSE), value = TRUE)[1]), fixed = TRUE), mustWork = FALSE))),
     "knowledge", "field-glossary.md")
 if (is.na(out_md) || !nzchar(out_md)) out_md <- "knowledge/field-glossary.md"
 
