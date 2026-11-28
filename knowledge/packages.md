@@ -39,10 +39,13 @@ Use these packages; don't reinvent what they already do.
   figures with bathymetry. Use `leaflet` when the user wants pan/zoom interactivity.
 - **Life-history**: `ggFishPlots` functions take `indall`-shaped data and return both the
   plot **and** the fitted parameters (e.g. L50, L∞, K) — surface the parameters too.
-- **Install from GitHub** (not all are on CRAN):
+- **Install from GitHub** (not all are on CRAN; the CRAN releases of ggOceanMaps and
+  ggFishPlots lag behind, so Fiskwise uses GitHub for both). These install the latest commit:
+  ask first, and in Fiskwise-managed mode leave installs to the Fiskwise package manager.
+  For BioticExplorerServer, install the reviewed commit as in `biotic-server-setup` step 1.
   ```r
   remotes::install_github("DeepWaterIMR/RstoxUtils")
   remotes::install_github("DeepWaterIMR/ggFishPlots")
-  remotes::install_github("DeepWaterIMR/BioticExplorerServer")
-  install.packages(c("ggOceanMaps", "leaflet"))
+  remotes::install_github("MikkoVihtakari/ggOceanMaps")
+  install.packages(c("leaflet", "leaflet.minicharts"))
   ```

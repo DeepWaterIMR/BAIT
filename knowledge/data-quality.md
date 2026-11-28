@@ -90,7 +90,7 @@ likely consequence for their query.
 
 1. **Repair (preferred, minutes).** Close every connection to the database (R sessions,
    BioticExplorer), make sure BioticExplorerServer is >= 0.8.9
-   (`remotes::install_github("DeepWaterIMR/BioticExplorerServer")`), then in a **fresh** R
+   (install the reviewed commit as in `biotic-server-setup` step 1), then in a **fresh** R
    session:
 
    ```r

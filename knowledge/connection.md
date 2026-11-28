@@ -10,7 +10,10 @@ location:
 
 `~/Fiskwise_data/` is the shared folder for all Fiskwise databases. Databases installed
 before it existed sit at `~/IMR_biotic_BES_database/`; the snippet below falls back to that.
-If `bes_db_path` is set in `~/.bait/config.json`, it takes precedence.
+Lookup order, shared by BAIT, index-wise, gadget-wise and BioticExplorer: the `BES_DB_PATH`
+environment variable (a file, or the folder holding it), then `bes_db_path` in
+`~/.bait/config.json`, then the default above, then the legacy location. The older variable
+names `BES_DATABASE_PATH` (index-wise) and `BIOTIC_DUCKDB` (gadget-wise) are still read.
 
 On Windows, use an explicit path under `Sys.getenv("USERPROFILE")` rather than `~`, because
 R can expand `~` to the Documents folder.

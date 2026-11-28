@@ -65,19 +65,26 @@ package a second time. If package installation/update is not permitted, report t
 database operation cannot proceed until the user chooses an allowed package setup. Standalone
 use continues below with the user's authorization.
 
+BioticExplorerServer has no release tags yet, so pin the install to the commit you showed the
+user. Read the latest commit and its `DESCRIPTION` version, tell the user both, and install that
+exact commit only after they agree (when the repository gets release tags, use the tag as
+`ref` instead):
+
 ```r
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
-# remotes compares the installed git SHA against GitHub and reinstalls ONLY if there is a
-# newer commit — so this single call *is* the up-to-date check:
-remotes::install_github("DeepWaterIMR/BioticExplorerServer")
+sha <- sub("\t.*", "", system2("git", c("ls-remote",
+  "https://github.com/DeepWaterIMR/BioticExplorerServer", "HEAD"), stdout = TRUE))
+remote_ver <- read.dcf(url(paste0(
+  "https://raw.githubusercontent.com/DeepWaterIMR/BioticExplorerServer/", sha, "/DESCRIPTION"
+)))[, "Version"]
+c(commit = sha, version = remote_ver)  # show the user, then on their yes:
+# remotes skips the reinstall when this commit is already installed
+remotes::install_github("DeepWaterIMR/BioticExplorerServer", ref = sha)
 ```
 
-To explicitly report whether an update was available (e.g. to tell the user):
+To report whether an update is available, compare that version with the installed one:
 ```r
-local_ver  <- as.character(utils::packageVersion("BioticExplorerServer"))
-remote_ver <- read.dcf(url(
-  "https://raw.githubusercontent.com/DeepWaterIMR/BioticExplorerServer/master/DESCRIPTION"
-))[, "Version"]
+local_ver <- as.character(utils::packageVersion("BioticExplorerServer"))
 utils::compareVersion(remote_ver, local_ver)   # 1 = GitHub newer, 0 = same, -1 = local ahead
 ```
 

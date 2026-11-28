@@ -46,7 +46,6 @@ including in managed mode.
        [ -d "$source" ] || continue
        name=${source##*/}
        source_path=$(resolve_path "$source")
-       case "$name" in r-package-setup|quarto-reporting) continue ;; esac
        legacy_backup=0
        if [ -L "$legacy/$name" ] && [ "$(resolve_path "$legacy/$name")" = "$source_path" ]; then
          legacy_backup=1 # Archive the duplicate only after the canonical link is verified.
@@ -78,7 +77,6 @@ including in managed mode.
      $backup = "$HOME/.agents/skill-backups/$(Get-Date -Format yyyyMMdd-HHmmss)"
      foreach ($source in Get-ChildItem "<bait_path>/skills" -Directory) {
        $name = $source.Name
-       if ($name -in @("r-package-setup", "quarto-reporting")) { continue }
        $sourcePath = [IO.Path]::GetFullPath($source.FullName)
        $legacyItem = Get-Item -Force "$legacy/$name" -ErrorAction SilentlyContinue
        $legacySameLink = $false
@@ -115,9 +113,19 @@ including in managed mode.
        }
      }
      ```
-   - `r-package-setup` and `quarto-reporting` are forwarding compatibility entries for
-     wise-writing; do not register them as BAIT skills. Ensure the canonical shared skills are
-     available on demand when the requested task needs them.
+   - `r-package-setup` and `quarto-reporting` belong to wise-writing; BAIT no longer ships
+     its forwarding copies. A link left by an older BAIT install points into
+     `<bait_path>/skills/` and is now broken: remove only such links, then link wise-writing's
+     skills there if wise-writing is installed (`academic-writing-update` does this).
+     ```bash
+     for dir in ~/.claude/skills ~/.agents/skills ~/.codex/skills; do
+       for name in r-package-setup quarto-reporting; do
+         case "$(readlink "$dir/$name" 2>/dev/null)" in
+           "<bait_path>/skills/$name") rm "$dir/$name"; echo "Removed stale $dir/$name" ;;
+         esac
+       done
+     done
+     ```
    - Sync only folders supported by the installed agent(s). Claude Code uses
      `~/.claude/skills/`; Codex uses `~/.agents/skills/`. Other agents can read BAIT through
      `AGENTS.md` and the configured `bait_path`.
@@ -133,8 +141,9 @@ including in managed mode.
      `knowledge/` directory should point to `<bait_path>/knowledge`, so `git pull` refreshes
      it automatically. Verify the links:
      ```bash
-     [ -L ~/.claude/knowledge ] || ln -sfn "<bait_path>/knowledge" ~/.claude/knowledge
-     [ -L ~/.agents/knowledge ] || ln -sfn "<bait_path>/knowledge" ~/.agents/knowledge
+     for link in ~/.claude/knowledge ~/.agents/knowledge; do  # take only an empty slot
+       [ -e "$link" ] || [ -L "$link" ] || ln -s "<bait_path>/knowledge" "$link"
+     done
      ```
      On Windows, if knowledge was **copied** rather than symlinked, re-copy it to each
      applicable location:

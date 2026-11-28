@@ -45,9 +45,10 @@ gearlist <- dplyr::tbl(con, "gearindex") %>% collect() # gear index
 **Rules:** always `read_only = TRUE`; build queries **lazily**; `collect()` only the final
 result; `DBI::dbDisconnect(con, shutdown = TRUE)` when done. Never `collect()` a whole table.
 
-> **Database location:** if BAIT was installed with `bait-install`, the database path is
-> recorded in `~/.bait/config.json` (`bes_db_path`) — prefer it over the default above, since
-> the user may have chosen a different location. On Windows, avoid R's `~` expansion for the
+> **Database location:** the `BES_DB_PATH` environment variable wins when set. Otherwise, if
+> BAIT was installed with `bait-install`, the database path is recorded in
+> `~/.bait/config.json` (`bes_db_path`) — prefer it over the default above, since the user may
+> have chosen a different location. On Windows, avoid R's `~` expansion for the
 > default path because it can point to Documents rather than the user profile directory —
 > `BioticExplorerServer::findDatabase()` checks both locations if that package is installed.
 

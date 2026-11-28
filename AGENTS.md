@@ -74,10 +74,10 @@ standalone entry point. Use `fiskwise-workflow` to route requests spanning multi
 
 Use the installed **`r-code-style`** skill for every managed R task. wise-writing owns shared
 scientific writing, document conventions, package-loading guidance, and generic Quarto
-reporting. BAIT keeps Biotic-specific methods and privacy. The local `r-package-setup` and
-`quarto-reporting` entries are forwarding compatibility routes, not BAIT-owned skills; never
-register or sync those entries as BAIT skills. Install/update wise-writing on demand when a
-task needs its shared skills, not as a mandatory effect of installing BAIT.
+reporting. BAIT keeps Biotic-specific methods and privacy. `r-package-setup` and
+`quarto-reporting` are wise-writing skills; BAIT no longer ships forwarding copies of them.
+Install/update wise-writing on demand when a task needs its shared skills, not as a mandatory
+effect of installing BAIT.
 
 For managed R dependency work, honor saved install consent. A disabled install toggle or
 environment variable and a project `renv.lock` take precedence; otherwise inspect and report

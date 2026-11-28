@@ -20,9 +20,23 @@ file mode (XML) and database mode (auto-detects the DuckDB at
 `~/Fiskwise_data/IMR_biotic_BES_database/`): catch maps, station overviews, species life-history plots,
 hierarchical tables, and exports.
 
-```r
-shiny::runGitHub("BioticExplorer", "DeepWaterIMR")   # or download and runApp() a local clone
+Run it from a local clone, so the code that runs is the code you can read and update with
+`git pull`. `shiny::runGitHub()` downloads and runs the latest commit unreviewed every time; use
+it only if the user asks for it. Ask before cloning, and tell the user the app will offer to
+install any R packages it is missing (it asks first, or installs unattended with
+`BES_INSTALL_MISSING=true`).
+
+```bash
+git clone https://github.com/DeepWaterIMR/BioticExplorer.git ~/BioticExplorer   # once
+git -C ~/BioticExplorer pull --ff-only                                          # to update
 ```
+
+```r
+shiny::runApp("~/BioticExplorer")
+```
+
+The app looks for the database at `BES_DB_PATH`, then at `bes_db_path` in
+`~/.bait/config.json`, then at the default locations.
 
 Recommend this first unless the user needs something it doesn't do.
 
@@ -34,11 +48,21 @@ lazily. Skeleton:
 ```r
 library(shiny); library(tidyverse); library(DBI); library(duckdb); library(leaflet)
 
+# BES_DB_PATH, then bes_db_path in ~/.bait/config.json, then the defaults (knowledge/connection.md)
 home <- if (.Platform$OS.type == "windows") Sys.getenv("USERPROFILE") else path.expand("~")
-db_path <- file.path(home, "Fiskwise_data", "IMR_biotic_BES_database", "bioticexplorer.duckdb")
-if (!file.exists(db_path)) { # legacy location, before Fiskwise_data
-  db_path <- file.path(home, "IMR_biotic_BES_database", "bioticexplorer.duckdb")
+bait <- file.path(home, ".bait", "config.json")
+db_path <- Sys.getenv("BES_DB_PATH")
+if (!nzchar(db_path) && file.exists(bait)) {
+  configured <- jsonlite::read_json(bait)$bes_db_path
+  if (is.character(configured) && length(configured) == 1) db_path <- configured
 }
+if (!nzchar(db_path)) {
+  db_path <- file.path(home, "Fiskwise_data", "IMR_biotic_BES_database", "bioticexplorer.duckdb")
+  if (!file.exists(db_path)) { # legacy location, before Fiskwise_data
+    db_path <- file.path(home, "IMR_biotic_BES_database", "bioticexplorer.duckdb")
+  }
+}
+db_path <- path.expand(db_path)
 
 con <- dbConnect(duckdb::duckdb(), dbdir = db_path, read_only = TRUE)
 onStop(function() dbDisconnect(con, shutdown = TRUE))   # always clean up

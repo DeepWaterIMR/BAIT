@@ -105,7 +105,6 @@ If useful, record the review date and provider/account in `~/.bait/config.json`.
        [ -d "$source" ] || continue
        name=${source##*/}
        source_path=$(resolve_path "$source")
-       case "$name" in r-package-setup|quarto-reporting) continue ;; esac
        legacy_backup=0
        if [ -L "$legacy/$name" ] && [ "$(resolve_path "$legacy/$name")" = "$source_path" ]; then
          legacy_backup=1 # Archive the duplicate only after the canonical link is verified.
@@ -137,7 +136,6 @@ If useful, record the review date and provider/account in `~/.bait/config.json`.
      $backup = "$HOME/.agents/skill-backups/$(Get-Date -Format yyyyMMdd-HHmmss)"
      foreach ($source in Get-ChildItem "<bait_path>/skills" -Directory) {
        $name = $source.Name
-       if ($name -in @("r-package-setup", "quarto-reporting")) { continue }
        $sourcePath = [IO.Path]::GetFullPath($source.FullName)
        $legacyItem = $null
        $legacySameLink = $false
@@ -182,26 +180,38 @@ If useful, record the review date and provider/account in `~/.bait/config.json`.
      unrelated folders there untouched. Compare any reported differences with the saved copy
      and reconcile wanted edits into BAIT's source before the next sync. For other agents,
      point project/agent instructions at `<bait_path>` and rely on the saved config.
-   - `r-package-setup` and `quarto-reporting` are forwarding compatibility entries for
-     wise-writing. Do not register them as BAIT skills. Ensure wise-writing is available on
-     demand when a task needs its shared reporting or package-loading skills; do not install
-     wise-writing solely because BAIT is installed.
+   - `r-package-setup` and `quarto-reporting` belong to wise-writing; BAIT no longer ships
+     them. Ensure wise-writing is available on demand when a task needs its shared reporting or
+     package-loading skills; do not install wise-writing solely because BAIT is installed.
    - If a destination skill is already a valid symlink to the exact source skill folder, leave
      it in place; pulling BAIT updates it automatically. Never copy or sync a source onto its
      own symlink. Back up a differing folder or link before replacing it.
 8. **Link the shared `knowledge/` so global skills can read it.** Skills reference
    `../../knowledge/`, resolving to the agent-level `knowledge/` directory.
    **Symlink** that to the repo's `knowledge/` so it stays current with every `git pull` — no
-   separate copy to go stale:
+   separate copy to go stale. The slot is shared, so take it only when it is empty or already
+   BAIT's; anything else belongs to the user or another tool. Then leave it, tell the user, and
+   rely on the pack-resources rule (resolve `knowledge/` against `<bait_path>`):
    - macOS/Linux:
      ```bash
-     ln -sfn "<bait_path>/knowledge" ~/.claude/knowledge
-     ln -sfn "<bait_path>/knowledge" ~/.agents/knowledge
+     for dir in ~/.claude ~/.agents; do
+       link="$dir/knowledge"
+       if [ ! -e "$link" ] && [ ! -L "$link" ]; then
+         mkdir -p "$dir" && ln -s "<bait_path>/knowledge" "$link"
+       elif [ -L "$link" ] && [ "$(readlink "$link")" = "<bait_path>/knowledge" ]; then
+         : # already BAIT's
+       else
+         echo "Left $link in place: it is not BAIT's knowledge link."
+       fi
+     done
      ```
    - Windows (PowerShell, Developer Mode or admin):
      ```powershell
-     New-Item -ItemType SymbolicLink -Force -Path "$HOME/.claude/knowledge" -Target "<bait_path>/knowledge"
-     New-Item -ItemType SymbolicLink -Force -Path "$HOME/.agents/knowledge" -Target "<bait_path>/knowledge"
+     foreach ($dir in "$HOME/.claude", "$HOME/.agents") {
+       if (-not (Test-Path "$dir/knowledge")) {
+         New-Item -ItemType SymbolicLink -Path "$dir/knowledge" -Target "<bait_path>/knowledge"
+       }  # otherwise leave it, as above, unless it is already BAIT's
+     }
      ```
      If symlinks aren't permitted, copy instead — but then it must be **re-copied on every
      update** (it won't track `git pull`): copy it to the applicable agent-level
