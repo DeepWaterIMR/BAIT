@@ -47,6 +47,7 @@ stopifnot(length(mature_codes) > 0, length(immature_codes) > 0,
 d_l50 <- d |>
   mutate(
     length_cm = round(length * 100, 6),
+    haul = paste(missionid, serialnumber),   # sampling unit for the cluster bootstrap
     mature = case_when(
       maturationstage %in% mature_codes ~ 1L,
       maturationstage %in% immature_codes ~ 0L,
@@ -61,10 +62,18 @@ fit <- plot_maturity(
   sex = "sex",
   female.sex = "1", male.sex = "2", # NMD codes; verify codeindex for your source
   length.unit = "cm",
-  split.by.sex = TRUE
+  split.by.sex = TRUE,
+  bootstrap.n = 1000,          # fish in one haul are not independent:
+  bootstrap.cluster = "haul"   # resample hauls, not fish, for the L50 interval
 )
 fit$plot
 fit$params
+
+# Growth and catch curves below use the AGE subsample as if it were random. Biotic age
+# samples are usually length-stratified (a fixed number per length class), so unraised
+# ages over-represent large and small fish: growth parameters are biased and a catch-curve
+# Z is not interpretable. Weight ages to the length distribution of the catch (an
+# age-length key) before fitting, or report the fits as descriptive only.
 
 # Growth model: von Bertalanffy (default), Gompertz, or logistic -> Linf, K, t0
 plot_growth(d, length = "length", age = "age", length.unit = "m")$plot
@@ -77,6 +86,8 @@ plot_lw(d, length = "length", weight = "individualweight",
 plot_catchcurve(d, age = "age")$plot
 ```
 
+- Report the L50 interval from the haul-level cluster bootstrap (`bootstrap.cluster`); the default delta-method and fish-level bootstrap intervals treat fish as independent and are too narrow. Use several tens of hauls per sex at least.
+- Growth curves and catch curves need ages representative of the population. Biotic age samples are usually length-stratified; raise them with an age-length key to the catch length distribution, or state that the fit uses unweighted age samples.
 - Each function returns a list; grab `$params` (e.g. L50, L∞, K, a, b, Z) and report them.
 - Use a consistent look with `fit$plot + ggFishPlots::theme_fishplots()`.
 - Maturity coding: `maturationstage` is an NMDreference **code** — confirm a species-specific binary mature/immature

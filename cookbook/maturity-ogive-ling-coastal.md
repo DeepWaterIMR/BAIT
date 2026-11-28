@@ -61,11 +61,14 @@ stopifnot(length(mature_codes) > 0, length(immature_codes) > 0,
           !anyNA(c(mature_codes, immature_codes)),
           length(intersect(mature_codes, immature_codes)) == 0)
 d_l50 <- d |>
-  mutate(mature = case_when(
-    maturationstage %in% mature_codes ~ 1L,
-    maturationstage %in% immature_codes ~ 0L,
-    TRUE ~ NA_integer_
-  )) |>
+  mutate(
+    haul = paste(missionid, serialnumber), # sampling unit for the bootstrap
+    mature = case_when(
+      maturationstage %in% mature_codes ~ 1L,
+      maturationstage %in% immature_codes ~ 0L,
+      TRUE ~ NA_integer_
+    )
+  ) |>
   filter(!is.na(mature))
 
 fit <- plot_maturity(
@@ -75,7 +78,9 @@ fit <- plot_maturity(
   sex = "sex",
   female.sex = "1", male.sex = "2", # NMD codes; verify codeindex for your source
   length.unit = "cm",
-  split.by.sex = TRUE
+  split.by.sex = TRUE,
+  bootstrap.n = 1000,          # cluster bootstrap: resample hauls, not fish
+  bootstrap.cluster = "haul"
 )
 fit$plot      # the ogive
 fit$params    # L50 (and CI), sample sizes
@@ -96,7 +101,11 @@ sample size. (Exact value depends on the data and the mature/immature definition
 - Biotic `length` is in metres; this example converts it to centimetres before fitting.
 - The mature/immature stage sets are intentionally placeholders. Confirm them for ling from an
   authoritative species-specific source; never apply a universal maturationstage threshold.
-- Small samples → unstable L50; report n and CI.
+- Small samples → unstable L50; report n (fish and hauls) and CI.
+- Fish from one haul are more alike than fish from different hauls, so the delta-method and
+  fish-level bootstrap intervals are too narrow. The haul-level cluster bootstrap
+  (`bootstrap.cluster = "haul"`) gives an honest interval but needs several tens of hauls
+  per sex.
 
 ## Related
 

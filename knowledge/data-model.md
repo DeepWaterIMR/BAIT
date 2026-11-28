@@ -31,7 +31,7 @@ species…), so you rarely need manual joins.
 > Built by `RstoxUtils::processBioticFile()` (same logic the server uses). The native mission
 > key is `missiontype, startyear, platform, missionnumber`; `serialnumber` identifies a
 > fishstation within it, followed by `catchsampleid` and `specimenid` lower in the hierarchy.
-> BES also supplies the convenience field `missionid`. See
+> BES also supplies the convenience field `missionid`, which is unique within one database build only. See
 > [`sampling-units.md`](sampling-units.md) before constructing joins or haul summaries.
 
 ## High-value columns (verified against `coreDataList` + the XSD)
@@ -48,7 +48,11 @@ geographic lookups such as `icesarea` — confirm with `colnames(stnall)`.
 
 **`indall`** (stnall + individual + age) — adds:
 `specimenid`, `sex`, `maturationstage`, `specialstage`, `length`, `individualweight`,
-`age`, `readability`, `preferredagereading`, `numberofreads`.
+`age`, `readability`, `preferredagereading` (the preferred reading only).
+
+**`ageall`** (indall + every age reading) — adds `agedeterminationid` and `numberofreads`
+(readings per fish). Databases built with BioticExplorerServer before 0.8.15 counted
+`numberofreads` over fish from different catch samples; rebuild before relying on it.
 
 ## ⚠️ Units & gotchas (get these right)
 
@@ -59,10 +63,18 @@ geographic lookups such as `icesarea` — confirm with `colnames(stnall)`.
   lengths) and leaves a spike next to an empty bin in length distributions. Rounding to 6
   decimals removes the error without changing any real length. Sort "largest" by `length`.
 - **`individualweight` is in KILOGRAMS**; `catchweight` is in kg.
+- **`indall` repeats the catchsample fields on every fish.** `catchweight`, `catchcount` and
+  the station fields are copied to each individual row, so `sum(catchweight)` over `indall`
+  multiplies the catch by the number of fish measured. Sum catches in `stnall`, or take
+  `distinct()` catchsample rows from `indall` first.
+- **Swept-area units:** `distance` is towed distance in **nautical miles**, while trawl
+  spreads (`wingspread`, `trawldoorspread` in native Biotic; not in `stnall`, so often a
+  nominal survey value) are in **metres**. Convert one before multiplying
+  (1 nmi = 1852 m), and state the unit of the density (kg per km² or per nmi²).
 - **`commonname` is in Norwegian** (`"torsk"`, `"brosme"`, `"lange"`, …). See
   [`species-and-surveys.md`](species-and-surveys.md) and [`field-glossary.md`](field-glossary.md).
 - **`missiontype`** distinguishes survey vs. commercial data — research surveys are
-  `missiontype %in% c(4, 5)`. See [`species-and-surveys.md`](species-and-surveys.md).
+  `missiontype %in% c("4", "5")`. See [`species-and-surveys.md`](species-and-surveys.md).
 - **Coordinates** are `longitudestart` / `latitudestart` (decimal degrees). Filter out
   `NA` and obviously bad values (e.g. `latitudestart > 0`) before mapping.
 - **Empty-catch stations** can have `commonname = NA` (stations retained without catch).

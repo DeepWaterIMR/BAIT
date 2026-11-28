@@ -177,7 +177,7 @@ and commit this file after an import.
 
 ## `missiontype` — survey vs. commercial
 
-- **Research surveys**: `missiontype %in% c(4, 5)` (used throughout the maintainer's scripts).
+- **Research surveys**: `missiontype %in% c("4", "5")` (used throughout the maintainer's scripts).
 - `missiontypename` gives the human-readable label. Always sanity-check:
   ```r
   mission |> distinct(missiontype, missiontypename) |> collect()

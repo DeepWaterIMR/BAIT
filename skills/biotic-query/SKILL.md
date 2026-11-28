@@ -76,13 +76,13 @@ unchecked `max()` as a confirmed result. See
 
 **Filter to research surveys**
 ```r
-stnall |> filter(missiontype %in% c(4, 5))   # surveys only
+stnall |> filter(missiontype %in% c("4", "5"))   # surveys only
 ```
 
 **Count / summarise by group**
 ```r
 indall |>
-  filter(commonname == "hyse", missiontype %in% c(4, 5)) |>
+  filter(commonname == "hyse", missiontype %in% c("4", "5")) |>
   count(startyear) |>
   arrange(startyear) |>
   collect()

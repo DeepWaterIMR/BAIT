@@ -58,7 +58,7 @@ server <- function(input, output, session) {
   dat <- reactive({
     q <- stnall |> filter(commonname == input$sp,
                           !is.na(longitudestart), !is.na(latitudestart), latitudestart > 0)
-    if (input$survey) q <- q |> filter(missiontype %in% c(4, 5))
+    if (input$survey) q <- q |> filter(missiontype %in% c("4", "5"))
     q |> collect()
   })
   output$map <- renderLeaflet({
@@ -66,8 +66,11 @@ server <- function(input, output, session) {
       addCircleMarkers(~longitudestart, ~latitudestart, radius = 3,
                        stroke = FALSE, fillOpacity = 0.6)
   })
+  # serialnumber repeats across missions, so count stations on missionid + serialnumber.
+  # total_kg sums catchsample rows; catch parts can be nested, so treat it as indicative.
   output$summary <- renderTable(dat() |> summarise(
-    stations = n_distinct(serialnumber), total_kg = round(sum(catchweight, na.rm = TRUE))))
+    stations = n_distinct(missionid, serialnumber),
+    total_kg = round(sum(catchweight, na.rm = TRUE))))
 }
 shinyApp(ui, server)
 ```

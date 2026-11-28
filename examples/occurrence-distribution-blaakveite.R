@@ -31,7 +31,9 @@ stnall <- tbl(con, "stnall")
 # within the set of hauls that sort the whole catch (see knowledge/sampling-units.md).
 bt <- stnall |>
   filter(missiontype %in% c("4", "5"),        # research vessel + chartered vessel
-         gearcategory == "Bottom trawls")
+         gearcategory == "Bottom trawls",
+         is.na(stationtype) |                 # representative stations only (keep-list,
+           stationtype %in% c("1", "3", "9", "13"))  # see knowledge/quality-codes.md)
 
 hauls <- bt |>                                 # one row per haul (missionid + serialnumber)
   group_by(missionid, serialnumber) |>
@@ -158,4 +160,7 @@ curve_lat   <- marg("lat",   seq(56, 83, length.out = 60))
 pres <- dd |> filter(present == 1)
 quantile(pres$depth, c(.05, .25, .5, .75, .95))   # depth range of occurrences
 quantile(dd$depth,   c(.05, .25, .5, .75, .95))   # depth range of effort (for contrast)
-sum(grd$p) * res^2                                # expected occupied area, km2
+# probability-weighted sampled area, km2: an index of range extent for comparing
+# periods or species, NOT the area occupied (p is the chance that one haul catches
+# the species, not the chance that the 25 km cell holds it)
+sum(grd$p) * res^2

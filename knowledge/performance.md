@@ -57,7 +57,7 @@ est_bytes <- n * n_selected_columns * 64
 the millions), **stop and tell the user** the estimated size and row count, and **ask whether
 to proceed**, offering lighter alternatives:
 - aggregate/summarise in the database instead of collecting raw rows;
-- narrow with more filters (species, years, area, `missiontype %in% c(4, 5)`);
+- narrow with more filters (species, years, area, `missiontype %in% c("4", "5")`);
 - `select()` fewer columns;
 - collect a sample or a per-year/per-area summary first.
 

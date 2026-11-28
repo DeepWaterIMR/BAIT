@@ -89,7 +89,7 @@ if ("taxaindex" %in% DBI::dbListTables(con))
 
 ```r
 result <- stnall |>
-  filter(commonname == "torsk", missiontype %in% c(4, 5)) |>   # filter in DuckDB
+  filter(commonname == "torsk", missiontype %in% c("4", "5")) |>   # filter in DuckDB
   select(startyear, serialnumber, longitudestart, latitudestart, catchweight) |>
   collect()                                                     # pull final result only
 ```

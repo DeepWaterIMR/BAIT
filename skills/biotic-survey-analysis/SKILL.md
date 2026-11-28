@@ -28,7 +28,7 @@ Use [`../biotic-query/SKILL.md`](../biotic-query/SKILL.md) for bounded extractio
 ## Workflow
 
 1. State the estimand and sampling unit: catchsample, fishstation (`serialnumber`), or a documented multi-bag haul (`station`).
-2. Build a stable key. In BES use `missionid + serialnumber`; for native Biotic use `missiontype + startyear + platform + missionnumber + serialnumber`.
+2. Build the station key. In BES, `missionid + serialnumber` is unique within one database build only, because `missionid` is regenerated on rebuilds; join on it within a session, but persist the native key `missiontype + startyear + platform + missionnumber + serialnumber` in anything saved or reused.
 3. Inspect catchsample/catch-part structure and comments before summing species records.
 4. Decode `samplequality`, `gearcondition`, and `stationtype`; apply a documented survey-specific qualification rule. Do not interpret code 2 in either quality field as generically “acceptable.” Exclude non-representative stations via `stationtype`. For swept-area indices prefer the keep-list missing, 1, 3, 9, 13 (a drop-list of 2, C, A, E lets multi-codend codes 4–8 through); either way write the filter so `NULL` stations survive it (`is.na(stationtype) | ...`), because SQL drops them. Cruise numbers are reused by vessels: key cruises on platform + cruise. When legacy SPD files are combined with Biotic, remove tows entered in both with `RstoxUtils::match_spd_biotic()` and `drop_spd_duplicates()`.
 5. Build the qualified station roster independently of target catch, then complete verified non-catches as true zeros.

@@ -2,18 +2,18 @@
 
 Biotic is hierarchical. Decide the biological and operational sampling unit before filtering, joining, completing zeros, or calculating rates. A row in `stnall` is a catchsample record, not necessarily a haul.
 
-## Stable identifiers
+## Identifiers
 
 Use these keys in decreasing order of convenience:
 
 | Context | Key |
 |---|---|
-| BioticExplorerServer (BES) database | `missionid + serialnumber` |
+| BioticExplorerServer (BES) database, within one build | `missionid + serialnumber` |
 | Native NMD Biotic mission and fishstation | `missiontype + startyear + platform + missionnumber + serialnumber` |
 | Catchsample within a fishstation | fishstation key + `catchsampleid` |
 | Individual within a catchsample | catchsample key + `specimenid` |
 
-`missionid` is a BES convenience field. It is not part of native NMD Biotic. Do not substitute `cruise`, `platformname`, or `callsignal` for the native mission key without first proving uniqueness; names and labels can change or be missing.
+`missionid` is a BES convenience field. It is not part of native NMD Biotic. BES builds it from the download year and the mission's row position in that year's file, so it is unique within one database build but can change after `updateDatabase()` or `compileDatabase()`. Use it for joins inside one session; anything saved to disk or compared across builds (station lists, exclusion lists, model inputs) must carry the native key (`missiontype + startyear + platform + missionnumber + serialnumber`). Do not substitute `cruise`, `platformname`, or `callsignal` for the native mission key without first proving uniqueness; names and labels can change or be missing.
 
 The usual haul identifier is `serialnumber` within a mission. The field `station` identifies the sampling unit recorded by the survey. Usually one fishstation record represents one haul, but special gears such as multisamplers can assign one `serialnumber` to each bag and the same `station` to the physical haul. This convention is uncommon and must be verified from survey design, time, position, depth sequence, and comments before records are combined.
 

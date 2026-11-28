@@ -23,8 +23,9 @@ Occurrence is a *ratio*, so the denominator has to be built first: aggregate `st
 one row per haul (`missionid + serialnumber`) **before** filtering to the species, then
 left-join the species on. A haul without a target record is then a genuine zero rather than
 a missing row. Keep only design-based stations (`samplequality == 1`) — code 2 is *targeted*
-sampling and must not be pooled with it (see
-[`../knowledge/quality-codes.md`](../knowledge/quality-codes.md)).
+sampling and must not be pooled with it — and drop non-representative station types with
+the `stationtype` keep-list, which also stops multi-codend bags (codes 4–8) entering as
+separate hauls (see [`../knowledge/quality-codes.md`](../knowledge/quality-codes.md)).
 
 Fit two binomial GAMs: a spatial smooth `s(x, y)` on projected kilometres for the map, and a
 separate `s(log(depth)) + s(lat)` habitat model for the response curves. Predict the spatial
@@ -55,7 +56,9 @@ species <- "blåkveite"
 # 1. Effort frame FIRST: one row per haul, built before any species filter -------
 bt <- stnall |>
   filter(missiontype %in% c("4", "5"),          # research + chartered vessel
-         gearcategory == "Bottom trawls")       # note: missiontype is CHARACTER here
+         gearcategory == "Bottom trawls",       # note: missiontype is CHARACTER here
+         is.na(stationtype) |                   # representative stations only; keep NULL
+           stationtype %in% c("1", "3", "9", "13"))
 
 hauls <- bt |>
   group_by(missionid, serialnumber) |>
@@ -170,6 +173,8 @@ curve_depth <- marg("depth", exp(seq(log(50), log(1500), length.out = 60)))
 - **Occurrence, not abundance.** Summing `catchweight` across catchsample rows is only valid
   once the catch-part logic is verified; several species (blåkveite on Egga among them) have
   multiple, possibly nested, rows per haul.
+- **`p` is a per-haul catch probability, not cell occupancy.** Summing `p × cell area` gives
+  a relative index of range extent, not the area the species occupies.
 - **Mask the prediction grid.** Without the mask the GAM happily extrapolates into water no
   survey has ever trawled.
 - **Read the deep edge of the range as a sampling limit.** Bottom-trawl effort thins out
