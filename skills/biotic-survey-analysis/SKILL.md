@@ -1,6 +1,7 @@
 ---
 name: biotic-survey-analysis
-description: Design and audit quantitative survey analyses from IMR Biotic data, including sampling-unit keys, catchsample aggregation, true zeros, sample and gear qualification, effort standardization, and raising length or individual observations. Use for survey catches, stations, CPUE or density, survey time series, multisamplers, or abundance and biomass summaries.
+description: Design and audit survey analyses from IMR Biotic data (sampling-unit keys, true zeros, sample and gear qualification, effort, raising length or individual data). Use for survey CPUE, density, time series, abundance or biomass.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

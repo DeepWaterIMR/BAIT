@@ -1,6 +1,7 @@
 ---
 name: biotic-privacy
-description: Classify Biotic data and outputs, handle restricted or sensitive subsets safely, and explain provider transmission, retention, and training settings. Use for privacy questions, setup, sensitive subsets, or sharing decisions; do not block ordinary work with open data.
+description: Classify Biotic data and outputs, handle restricted subsets, and explain provider transmission, retention and training settings. Use for privacy, sharing or sensitive-subset questions; do not block ordinary open-data work.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

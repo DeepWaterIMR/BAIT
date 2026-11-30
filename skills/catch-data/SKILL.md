@@ -1,6 +1,7 @@
 ---
 name: catch-data
-description: Extract and prepare Norwegian commercial catch data with RstoxUtils — sales notes (landings, sluttseddel) from the IMR API since 2005 and the historical Excel files, ERS electronic logbooks from the Directorate of Fisheries open data, and FDIR species, gear and area codes. Use for "landings of <species>", "catch series for the assessment", "catches by gear or nation", logbook positions or effort, or when spict-wise or gadget-wise needs a catch input. Needs the IMR intranet for sales notes.
+description: Norwegian commercial catch data with RstoxUtils (sales notes since 2005 via the IMR API and older Excel files, ERS logbooks, FDIR codes). Use for landings, catch series, catches by gear or nation, logbook effort, or a catch input for spict-wise or gadget-wise.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

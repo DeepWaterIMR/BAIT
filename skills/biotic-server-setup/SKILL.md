@@ -1,6 +1,7 @@
 ---
 name: biotic-server-setup
-description: Download, install, update, or maintain the IMR Biotic DuckDB database with BioticExplorerServer. Use compileDatabase() for first-time setup and updateDatabase() for routine refreshes. Use when the user wants to set up the database, update it to newer data, fix a missing or outdated database, or check its location. Handles intranet checks, monitored background jobs, incremental changed-year updates, and safe full rebuilds when schemas change.
+description: Set up, update or repair the IMR Biotic DuckDB database with BioticExplorerServer (compileDatabase, updateDatabase). Use when the database is missing, outdated or moved, or the user wants newer data. Needs the IMR intranet.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

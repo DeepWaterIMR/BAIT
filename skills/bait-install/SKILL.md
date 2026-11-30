@@ -1,6 +1,7 @@
 ---
 name: bait-install
-description: 'Install or set up BAIT (Biotic AI Toolkit) for working with IMR Biotic data. Use when the user says "install BAIT", "install https://github.com/DeepWaterIMR/BAIT", "set up BAIT", or first asks to work with Biotic data and BAIT is not yet installed. Runs setup review for data classification and provider handling, then clones BAIT, install skills globally, set up the database, verify the connection.'
+description: Install or set up BAIT for IMR Biotic data ("install BAIT", "install https://github.com/DeepWaterIMR/BAIT"), or when Biotic work is requested and BAIT is missing. Runs the privacy review, clones BAIT, registers skills and sets up the database.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

@@ -1,6 +1,7 @@
 ---
 name: biotic-maps
-description: Make maps of Biotic data — static maps with ggOceanMaps (basemap/qmap, with bathymetry) or interactive maps with leaflet (pan/zoom, bathymetry, catch-composition markers). Use for "map the catches", "where was X caught", station maps, distribution maps.
+description: Map Biotic data as static ggOceanMaps maps with bathymetry or interactive leaflet maps with catch-composition markers. Use for "map the catches", "where was X caught", station or distribution maps.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

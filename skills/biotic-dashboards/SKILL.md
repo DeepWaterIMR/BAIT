@@ -1,6 +1,7 @@
 ---
 name: biotic-dashboards
-description: Build interactive Biotic data dashboards — run the ready-made BioticExplorer Shiny app, or build a custom Shiny dashboard on top of the DuckDB database. Use for "interactive dashboard", "Shiny app", "explore the data interactively", "let users filter and map".
+description: Run the BioticExplorer Shiny app or build a custom Shiny dashboard on the Biotic DuckDB database. Use for "interactive dashboard", "Shiny app" or "explore the data interactively".
+license: MIT
 ---
 
 <!-- pack-resources:start -->

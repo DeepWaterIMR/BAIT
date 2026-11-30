@@ -1,6 +1,7 @@
 ---
 name: biotic-connect
 description: Connect to the IMR Biotic DuckDB database from R using tidyverse, or read NMD Biotic v3 XML files. Use whenever a task needs database access set up before querying, mapping, or analysing Biotic data.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

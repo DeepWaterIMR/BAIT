@@ -1,6 +1,7 @@
 ---
 name: bait-update
-description: Update BAIT to the latest version — git pull the BAIT repo, re-sync the skills into the global skills folder, and optionally refresh the Biotic database. Use when the user says "update BAIT", "pull the latest BAIT", or asks to get new recipes/skills or fresher Biotic data.
+description: Update BAIT with git pull, re-sync its skills and optionally refresh the Biotic database. Use when the user says "update BAIT" or wants newer recipes or fresher Biotic data.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

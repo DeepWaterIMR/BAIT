@@ -1,6 +1,7 @@
 ---
 name: biotic-query
-description: Turn a natural-language question about IMR Biotic data into a tidyverse/dplyr query against the DuckDB database (e.g. "largest cod?", "all cusk on EggaN", "how many haddock per year"). Use for any data-retrieval or summary question.
+description: Turn a natural-language question about IMR Biotic data into a dplyr query on the DuckDB database ("largest cod?", "all cusk on EggaN", "haddock per year"). Use for any data-retrieval or summary question.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

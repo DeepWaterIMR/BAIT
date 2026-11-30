@@ -1,6 +1,7 @@
 ---
 name: biotic-lifehistory
-description: Produce fish life-history figures and parameters from Biotic individual data using ggFishPlots — maturity ogives (L50), growth curves (von Bertalanffy/Gompertz/logistic), length-weight relationships, catch curves. Use for "maturity ogive", "L50", "growth curve", "Linf/K", "length-weight".
+description: Life-history figures and parameters from Biotic individual data with ggFishPlots (maturity ogives and L50, growth curves, length-weight, catch curves). Use for "maturity ogive", "L50", "growth curve" or "Linf/K".
+license: MIT
 ---
 
 <!-- pack-resources:start -->
