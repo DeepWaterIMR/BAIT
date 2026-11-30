@@ -3,7 +3,7 @@
 # 🎣 BAIT — Biotic AI Toolkit
 
 <!-- version -->
-**Version 0.3.1** (2026-11-30)
+**Version 0.3.2** (2026-11-30)
 
 **Teach your AI coding agent to work with IMR Biotic data — safely, on your own machine.**
 

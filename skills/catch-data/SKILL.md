@@ -20,7 +20,8 @@ and its articles on [sales notes](https://deepwaterimr.github.io/RstoxUtils/arti
 [ERS](https://deepwaterimr.github.io/RstoxUtils/articles/ERSdata.html) and
 [codes](https://deepwaterimr.github.io/RstoxUtils/articles/CodeDefinitions.html). It needs
 RstoxData (StoX, from GitHub) and BioticExplorerServer; follow `r-package-setup` and saved
-install consent.
+install consent. RstoxUtils ≥ 0.6.1 works through `RstoxUtils::`; older versions need
+`library(RstoxUtils)` first.
 
 ## Choose the source
 
@@ -43,10 +44,28 @@ is slow and large. Run long downloads detached with a log.
   nations' catches come from ICES or working-group statistics. ERS covers vessels ≥ 15 m only.
 - **Splice.** Where the Excel series meets the API series (2005), compare overlapping totals
   and record the rule.
-- **Area.** Select the stock area with FDIR main area (`main_area`) and location (`sub_area`),
-  or `ices_area` where present. Write the mapping into the data report.
+- **Area.** The sales-note `summary` has FDIR main area (`main_area`) and location
+  (`sub_area`) but no ICES area. Never select by area label text: the raw
+  `Fangstdata$Områdegruppering_bokmål` carries an ICES label ("ICES-avsnitt …") for catch years
+  2005–2018 only, and FAO/NEAFC region names from 2019, so a label filter silently drops 2019
+  onward. Get ICES areas in this order:
+  1. An area-grouping code column. ERS has `Områdegruppering start (kode)` in every year, an
+     FAO 27 code (`27_2_A_2` is ICES 27.2.a.2); check whether the sales-note tables carry the
+     matching code column and use it if it is filled for all years.
+  2. Otherwise map main area × location to ICES once: the dominant ICES area by landed weight
+     in the years that carry the label, applied to all years. List unmapped pairs and their
+     weight, and check annual totals by ICES area against official national landings (ICES
+     catch statistics).
+
+  Write the mapping and its check into the data report.
 - **Checks.** No missing years (`setdiff(min(year):max(year), year)`); annual totals against the
-  last working-group report; gear and nation splits plausible.
+  last working-group report; gear and nation splits plausible. FDIR text labels change case
+  and trailing spaces between years (`"under 11 m"`, `"Under 11 m"`): normalise with
+  `tolower(trimws())` before grouping, and prefer the numeric `vessel_length` in `summary`
+  over the raw `Lengdegruppe_bokmål`.
+- **ERS depth.** FDIR's open ERS files for 2024 onward (as published in 2026) report no sea
+  depth; RstoxUtils ≥ 0.6.1 returns `NA` and warns, older versions return 0. Do not use
+  depth from those years.
 
 ## Confidentiality
 
