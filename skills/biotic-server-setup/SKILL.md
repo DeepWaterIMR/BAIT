@@ -66,19 +66,20 @@ package a second time. If package installation/update is not permitted, report t
 database operation cannot proceed until the user chooses an allowed package setup. Standalone
 use continues below with the user's authorization.
 
-BioticExplorerServer has no release tags yet, so pin the install to the commit you showed the
-user. Read the latest commit and its `DESCRIPTION` version, tell the user both, and install that
-exact commit only after they agree (when the repository gets release tags, use the tag as
-`ref` instead):
+Install BioticExplorerServer from a release, never from an unreviewed default branch. Read the
+latest release tag (`vX.Y.Z`), its commit and its `DESCRIPTION` version, tell the user all
+three, and install that exact commit only after they agree:
 
 ```r
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
-sha <- sub("\t.*", "", system2("git", c("ls-remote",
-  "https://github.com/DeepWaterIMR/BioticExplorerServer", "HEAD"), stdout = TRUE))
+latest <- system2("git", c("ls-remote", "--tags", "--refs", "--sort=-v:refname",
+  "https://github.com/DeepWaterIMR/BioticExplorerServer", "v*"), stdout = TRUE)[1]
+tag <- sub(".*refs/tags/", "", latest)
+sha <- sub("\t.*", "", latest)
 remote_ver <- read.dcf(url(paste0(
   "https://raw.githubusercontent.com/DeepWaterIMR/BioticExplorerServer/", sha, "/DESCRIPTION"
 )))[, "Version"]
-c(commit = sha, version = remote_ver)  # show the user, then on their yes:
+c(tag = tag, commit = sha, version = remote_ver)  # show the user, then on their yes:
 # remotes skips the reinstall when this commit is already installed
 remotes::install_github("DeepWaterIMR/BioticExplorerServer", ref = sha)
 ```
