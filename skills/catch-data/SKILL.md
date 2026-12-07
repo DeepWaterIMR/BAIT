@@ -41,7 +41,7 @@ is slow and large. Run long downloads detached with a log.
 - **Units.** Sales-note `weight` is round weight (rundvekt) in kg; ERS `weight` is kg. Convert
   once, where the assessment requires (spict-wise works in tonnes).
 - **Coverage.** Sales notes are landings at Norwegian facilities, by vessel nation. Other
-  nations' catches come from ICES or working-group statistics. ERS covers vessels ≥ 15 m only.
+  nations' catches come from ICES or working-group statistics (ices-wise `ices-catches`). ERS covers vessels ≥ 15 m only.
 - **Splice.** Where the Excel series meets the API series (2005), compare overlapping totals
   and record the rule.
 - **Area.** The sales-note `summary` has FDIR main area (`main_area`) and location
